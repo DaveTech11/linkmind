@@ -131,7 +131,7 @@ async function readPage(rawUrl) {
   throw new Error("the page kept redirecting");
 }
 
-async function askModel(messages) {
+async function askModelPOST(messages) {
   const response = await fetch(`${AI_API_URL}/chat/completions`, {
     method: "POST",
     headers: {
@@ -154,6 +154,40 @@ async function askModel(messages) {
   const reply = data.choices?.[0]?.message?.content?.trim();
   if (!reply) throw new Error("the model returned an empty answer");
   return reply;
+}
+
+const FALLBACK_GET =
+  process.env.AI_FALLBACK_GET === "1" ||
+  (/pollinations\.ai/i.test(AI_API_URL) && process.env.AI_FALLBACK_GET !== "0");
+
+async function askModelGET(messages) {
+  const prompt = messages
+    .map((item) => (item.role === "system" ? `System: ${item.content}` : item.content))
+    .join("\n");
+  const url = `https://text.pollinations.ai/${encodeURIComponent(prompt.slice(0, 6000))}?model=${encodeURIComponent(AI_MODEL)}`;
+  const response = await fetch(url, {
+    headers: { "user-agent": UA },
+    signal: AbortSignal.timeout(45_000),
+  });
+  const text = (await response.text()).trim();
+  if (!response.ok) throw new Error(`free model returned HTTP ${response.status}: ${text.slice(0, 200)}`);
+  if (!text) throw new Error("the model returned an empty answer");
+  return text;
+}
+
+async function askModel(messages) {
+  try {
+    return await askModelPOST(messages);
+  } catch (error) {
+    if (FALLBACK_GET && /free limit|budget|quota/i.test(error.message)) {
+      try {
+        return await askModelGET(messages);
+      } catch (fallbackError) {
+        throw new Error(`${error.message} (fallback: ${fallbackError.message})`);
+      }
+    }
+    throw error;
+  }
 }
 
 const SYSTEM_PROMPT = [

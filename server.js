@@ -163,7 +163,8 @@ const FALLBACK_GET =
 async function askModelGET(messages) {
   const prompt = messages
     .map((item) => (item.role === "system" ? `System: ${item.content}` : item.content))
-    .join("\n");
+    .join(" ")
+    .replace(/\s+/g, " ");
   const url = `https://text.pollinations.ai/${encodeURIComponent(prompt.slice(0, 6000))}?model=${encodeURIComponent(AI_MODEL)}`;
   const response = await fetch(url, {
     headers: { "user-agent": UA },

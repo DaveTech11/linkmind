@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: linkmind
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: AI_MODEL
+        value: openai
+      - key: AI_API_URL
+        value: https://text.pollinations.ai/openai
+      - key: CHAT_API_KEY
+        value: ""

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="LinkMind: an AI you can talk to through a link. Ask questions, or point it at a page and get answers from that page. JSON API and embed widget included." />
+    <title>LinkMind — AI chat behind a link</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true">
+      <span class="blob blob-a"></span>
+      <span class="blob blob-b"></span>
+    </div>
+
+    <main class="shell">
+      <header class="top">
+        <div class="brand"><span class="mark">◍</span> LinkMind</div>
+        <nav class="nav">
+          <a href="#api">API</a>
+          <a href="#embed">Embed</a>
+          <a href="#chat">Try it</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <p class="kicker">AI chat behind a link</p>
+        <h1>Ask it anything.<br />Point it at a page.</h1>
+        <p class="sub">
+          LinkMind answers your questions, or reads a URL you give it and answers from that page.
+          Send questions to the link from any project and get the reply back as JSON — or drop in the
+          embed widget.
+        </p>
+        <div class="chips">
+          <span>no build step</span>
+          <span>page-aware</span>
+          <span>JSON API</span>
+          <span>free to run</span>
+        </div>
+      </section>
+
+      <section class="chatcard" id="chat" aria-label="LinkMind chat">
+        <div class="chathead">
+          <div class="avatar" aria-hidden="true">LM</div>
+          <div class="who">
+            <div class="name">LinkMind</div>
+            <div class="status"><span class="dot"></span> online · answers in seconds</div>
+          </div>
+          <button class="ghost" id="clear" type="button">Clear</button>
+        </div>
+
+        <div class="messages" id="messages" role="log" aria-live="polite">
+          <div class="row bot">
+            <div class="bubble">
+              Hi — ask me anything. You can also paste a link above and I'll answer from that page.
+            </div>
+          </div>
+        </div>
+
+        <div class="linkbar">
+          <label class="linkfield">
+            <span aria-hidden="true">⌘</span>
+            <input
+              id="link"
+              type="url"
+              placeholder="Link (optional) — https://example.com/article"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </label>
+          <button class="chipbtn" id="useLink" type="button">Use link</button>
+        </div>
+
+        <form class="composer" id="form">
+          <textarea
+            id="input"
+            rows="1"
+            maxlength="4000"
+            placeholder="Ask a question…"
+            aria-label="Your question"
+          ></textarea>
+          <button type="submit" id="send">Send <span aria-hidden="true">→</span></button>
+        </form>
+
+        <div class="foot">
+          <span id="status">Answers come from an AI model. Check anything important.</span>
+          <span id="counter">0 / 4000</span>
+        </div>
+      </section>
+
+      <section class="docs" id="api">
+        <div class="doc">
+          <h2><span class="num">1</span> Call the API</h2>
+          <p>Send a question, an optional link, and recent history. JSON comes straight back.</p>
+          <pre><code>curl -sX POST https://YOUR-HOST/api/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"What is this page about?","link":"https://example.com"}'</code></pre>
+          <p class="small">
+            Response: <code>{"reply":"…","model":"…","usedLink":true,"sourceChars":1234}</code>
+          </p>
+        </div>
+
+        <div class="doc">
+          <h2 id="embed"><span class="num">2</span> Embed it</h2>
+          <p>Add a floating chat button to any page with one line.</p>
+          <pre><code>&lt;script src="https://YOUR-HOST/widget.js" defer&gt;&lt;/script&gt;</code></pre>
+          <p>Or full-window iframe:</p>
+          <pre><code>&lt;iframe src="https://YOUR-HOST/?embed=1"&gt;&lt;/iframe&gt;</code></pre>
+        </div>
+
+        <div class="doc">
+          <h2><span class="num">3</span> Send answers back</h2>
+          <p>
+            The API is a normal HTTP call. Store the reply in your project, write it to a database,
+            or forward it to a webhook. The widget also posts every reply to the parent page via
+            <code>postMessage</code>.
+          </p>
+          <pre><code>const r = await fetch('https://YOUR-HOST/api/chat', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ message: 'Hello there' })
+}).then(r =&gt; r.json());
+console.log(r.reply);</code></pre>
+        </div>
+      </section>
+
+      <footer class="foot-note">
+        LinkMind — one link, an AI that answers. Set <code>AI_API_KEY</code> for your own model key.
+      </footer>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

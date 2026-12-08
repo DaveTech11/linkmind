@@ -1,0 +1,13 @@
+{
+  "name": "linkmind",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI chat behind a link: page-grounded answers, a JSON API, and an embed widget.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
